@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Country</string>
+    <string name="top_app_bar_title">My Countries</string>
+    <string name="flag_content_description">Drapeau de %1$s</string>
+    <string name="capital_label">Capitale: %1$s</string>
+    <string name="see_less_content_description">Voir moins</string>
+    <string name="see_more_content_description">Voir plus</string>
+    <string name="details_title">Détails :</string>
+    <string name="iso_code_label">Code ISO: %1$s</string>
+</resources>

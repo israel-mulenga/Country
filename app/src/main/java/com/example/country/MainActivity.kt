@@ -9,18 +9,24 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -32,6 +38,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,14 +46,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.country.model.Country
 import com.example.country.ui.theme.CountryTheme
+import com.example.country.viewmodel.CountryViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,21 +63,91 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CountryTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    topBar = {
-                        CountryTopAppBar()
-                    }
-                ) { innerPadding ->
-                    CountryList(
-                        countries = getSampleCountries(),
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                CountryApp()
             }
         }
     }
 }
+
+@Composable
+fun CountryApp() {
+    var showList by remember { mutableStateOf(false) }
+    val viewModel = remember { CountryViewModel() }
+
+    if (showList) {
+        CountryListScreen(viewModel = viewModel)
+    } else {
+        HomeScreen(onNavigateToList = { showList = true })
+    }
+}
+
+@Composable
+fun HomeScreen(onNavigateToList: () -> Unit) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Public,
+                contentDescription = "Logo",
+                modifier = Modifier.size(120.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(
+                text = stringResource(R.string.welcome_title),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.welcome_description),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(48.dp))
+            Button(
+                onClick = onNavigateToList,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.btn_view_countries),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+fun CountryListScreen(viewModel: CountryViewModel) {
+    val countries by viewModel.countries.collectAsState()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            CountryTopAppBar()
+        }
+    ) { innerPadding ->
+        CountryList(
+            countries = countries,
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
+}
+
 
 @Composable
 fun CountryItem(country: Country, modifier: Modifier = Modifier) {
@@ -171,81 +250,30 @@ fun CountryList(countries: List<Country>, modifier: Modifier = Modifier) {
     }
 }
 
-fun getSampleCountries(): List<Country> {
-    return listOf(
-        Country(
-            "France", "Paris", "FR", R.drawable.france,
-            "La France est célèbre pour sa gastronomie, sa culture et la tour Eiffel."
-        ),
-        Country(
-            "Canada", "Ottawa", "CA", R.drawable.canada,
-            "Le deuxième plus grand pays du monde, connu pour ses paysages naturels et le hockey."
-        ),
-        Country(
-            "Japon", "Tokyo", "JP", R.drawable.japon,
-            "Archipel volcanique réputé pour sa technologie de pointe et ses traditions ancestrales."
-        ),
-        Country(
-            "Belgique", "Bruxelles", "BE", R.drawable.belgique,
-            "Pays connu pour son chocolat, ses gaufres et être le siège de l'Union Européenne."
-        ),
-        Country(
-            "Suisse", "Berne", "CH", R.drawable.suise,
-            "Célèbre pour ses Alpes, ses montres de luxe et son chocolat."
-        ),
-        Country(
-            "Maroc", "Rabat", "MA", R.drawable.maroc,
-            "Royaume d'Afrique du Nord connu pour ses médinas, son désert et son thé à la menthe."
-        ),
-        Country(
-            "Sénégal", "Dakar", "SN", R.drawable.senegale,
-            "Pays de la 'Teranga' (hospitalité), connu pour l'île de Gorée et sa musique."
-        ),
-        Country(
-            "Brésil", "Brasília", "BR", R.drawable.bresil,
-            "Le plus grand pays d'Amérique latine, célèbre pour son carnaval et le football."
-        ),
-        Country(
-            "Allemagne", "Berlin", "DE", R.drawable.allmagne,
-            "Puissance économique majeure connue pour son histoire, son ingénierie et l'Oktoberfest."
-        ),
-        Country(
-            "Italie", "Rome", "IT", R.drawable.itali,
-            "Berceau de l'Empire romain, réputé pour son art, sa mode et sa cuisine (pizza, pâtes)."
-        )
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CountryTopAppBar(modifier: Modifier = Modifier) {
     CenterAlignedTopAppBar(
         title = {
-            Text(
-                text = stringResource(R.string.top_app_bar_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.Public,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.top_app_bar_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = MaterialTheme.colorScheme.primary,
+            titleContentColor = MaterialTheme.colorScheme.onPrimary,
+            actionIconContentColor = MaterialTheme.colorScheme.onPrimary
         ),
-        modifier = modifier
+        modifier = modifier.shadow(elevation = 6.dp)
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun PreviewCountryList() {
-    CountryTheme {
-        Scaffold(
-            topBar = { CountryTopAppBar() }
-        ) { innerPadding ->
-            CountryList(
-                countries = getSampleCountries(),
-                modifier = Modifier.padding(innerPadding)
-            )
-        }
-    }
 }

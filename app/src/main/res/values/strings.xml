@@ -7,4 +7,7 @@
     <string name="see_more_content_description">Voir plus</string>
     <string name="details_title">Détails :</string>
     <string name="iso_code_label">Code ISO: %1$s</string>
+    <string name="welcome_title">Bienvenue sur Country !</string>
+    <string name="welcome_description">Découvrez les pays du monde, leurs capitales, et bien plus encore.</string>
+    <string name="btn_view_countries">Voir les pays</string>
 </resources>
